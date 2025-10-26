@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { Button } from './ui/button';
-import { ArrowLeft, Volume2, VolumeX, Music, MusicOff } from 'lucide-react';
+import { ArrowLeft, Volume2, VolumeX, Music } from 'lucide-react';
 import { toast } from 'sonner';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
