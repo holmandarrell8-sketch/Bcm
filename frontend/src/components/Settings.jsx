@@ -97,7 +97,7 @@ const Settings = () => {
                   {settings?.musicEnabled ? (
                     <Music className="w-6 h-6 text-violet-400" />
                   ) : (
-                    <MusicOff className="w-6 h-6 text-gray-500" />
+                    <VolumeX className="w-6 h-6 text-gray-500" />
                   )}
                   <div>
                     <h3 className="font-bold">Background Music</h3>
