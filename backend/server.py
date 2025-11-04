@@ -269,9 +269,19 @@ async def delete_media(request: Request, media_id: str, session_token: Optional[
 
 # Game endpoints
 @api_router.post("/games")
-async def upload_game(request: Request, title: str, system: str, file: UploadFile = File(...), session_token: Optional[str] = Cookie(None)):
+async def upload_game(
+    request: Request, 
+    session_token: Optional[str] = Cookie(None),
+    title: str = None,
+    system: str = None,
+    file: UploadFile = File(None)
+):
     """Upload game ROM"""
     user = await get_current_user(request, session_token)
+    
+    # Validate required fields after authentication
+    if not title or not system or not file:
+        raise HTTPException(status_code=400, detail="Title, system, and ROM file are required")
     
     # Save ROM file
     rom_filename = f"{uuid.uuid4()}_{file.filename}"
