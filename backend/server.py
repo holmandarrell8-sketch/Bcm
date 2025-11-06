@@ -140,22 +140,31 @@ async def generate_scene_image(scene_text: dict):
 @api_router.post("/story/generate-narration")
 async def generate_narration(scene_text: dict):
     """
-    Generate voice narration for a scene using gTTS
+    Generate voice narration for a scene using gTTS with retry logic
     """
-    try:
-        text = scene_text.get('text', '')
-        
-        # Generate audio
-        tts = gTTS(text=text, lang='en', slow=False)
-        audio_fp = io.BytesIO()
-        tts.write_to_fp(audio_fp)
-        audio_fp.seek(0)
-        
-        narration_base64 = base64.b64encode(audio_fp.read()).decode('utf-8')
-        return {"narration_base64": narration_base64}
-    except Exception as e:
-        logging.error(f"Error generating narration: {str(e)}")
-        raise HTTPException(status_code=500, detail=f"Failed to generate narration: {str(e)}")
+    text = scene_text.get('text', '')
+    max_retries = 3
+    
+    for attempt in range(max_retries):
+        try:
+            # Add delay between retries to avoid rate limiting
+            if attempt > 0:
+                await asyncio.sleep(2 ** attempt)  # Exponential backoff: 2s, 4s
+            
+            # Generate audio
+            tts = gTTS(text=text, lang='en', slow=False)
+            audio_fp = io.BytesIO()
+            tts.write_to_fp(audio_fp)
+            audio_fp.seek(0)
+            
+            narration_base64 = base64.b64encode(audio_fp.read()).decode('utf-8')
+            return {"narration_base64": narration_base64}
+        except Exception as e:
+            logging.warning(f"Narration attempt {attempt + 1} failed: {str(e)}")
+            if attempt == max_retries - 1:
+                # Return empty narration on final failure to allow video creation
+                logging.error(f"All narration attempts failed: {str(e)}")
+                return {"narration_base64": None, "error": "Narration generation failed, video will have no audio"}
 
 @api_router.post("/story/create-video")
 async def create_video(video_data: dict):
