@@ -77,22 +77,37 @@ const CreateStory = () => {
       // Step 3: Generate narration for each scene
       toast.info("Adding voice narration...");
       const narrationPromises = generatedScenes.map(async (scene, index) => {
-        const narrationResponse = await axios.post(`${API}/story/generate-narration`, {
-          text: scene.text
-        });
-        
-        setProgress(55 + (index + 1) * (20 / generatedScenes.length));
-        
-        return {
-          ...scene,
-          narration_base64: narrationResponse.data.narration_base64
-        };
+        try {
+          const narrationResponse = await axios.post(`${API}/story/generate-narration`, {
+            text: scene.text
+          });
+          
+          setProgress(55 + (index + 1) * (20 / generatedScenes.length));
+          
+          return {
+            ...scene,
+            narration_base64: narrationResponse.data.narration_base64
+          };
+        } catch (error) {
+          console.warn(`Failed to generate narration for scene ${index}:`, error);
+          setProgress(55 + (index + 1) * (20 / generatedScenes.length));
+          return {
+            ...scene,
+            narration_base64: null
+          };
+        }
       });
       
       const scenesWithNarration = await Promise.all(narrationPromises);
       setScenes(scenesWithNarration);
       setProgress(75);
-      toast.success("Narration added!");
+      
+      const hasNarration = scenesWithNarration.some(s => s.narration_base64);
+      if (hasNarration) {
+        toast.success("Narration added!");
+      } else {
+        toast.warning("Narration unavailable, proceeding without audio");
+      }
 
       // Step 4: Create video
       toast.info("Creating your video...");
