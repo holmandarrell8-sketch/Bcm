@@ -189,27 +189,38 @@ async def create_video(video_data: dict):
                 with open(image_path, 'wb') as f:
                     f.write(image_data)
                 
-                # Save audio if exists
+                # Save audio if exists and is not None
                 audio_path = None
-                if scene.get('narration_base64'):
-                    audio_data = base64.b64decode(scene['narration_base64'])
-                    audio_path = temp_path / f"narration_{idx}.mp3"
-                    with open(audio_path, 'wb') as f:
-                        f.write(audio_data)
+                if scene.get('narration_base64') and scene['narration_base64'] is not None:
+                    try:
+                        audio_data = base64.b64decode(scene['narration_base64'])
+                        audio_path = temp_path / f"narration_{idx}.mp3"
+                        with open(audio_path, 'wb') as f:
+                            f.write(audio_data)
+                    except Exception as e:
+                        logging.warning(f"Failed to save audio for scene {idx}: {str(e)}")
+                        audio_path = None
                 
                 # Create video clip
                 if audio_path and audio_path.exists():
-                    audio_clip = AudioFileClip(str(audio_path))
-                    duration = audio_clip.duration
-                    audio_clip.close()
+                    try:
+                        audio_clip = AudioFileClip(str(audio_path))
+                        duration = audio_clip.duration
+                        audio_clip.close()
+                    except Exception as e:
+                        logging.warning(f"Failed to load audio for scene {idx}: {str(e)}")
+                        duration = 5
                 else:
                     duration = 5  # Default 5 seconds per scene
                 
                 img_clip = ImageClip(str(image_path), duration=duration)
                 
                 if audio_path and audio_path.exists():
-                    audio_clip = AudioFileClip(str(audio_path))
-                    img_clip = img_clip.set_audio(audio_clip)
+                    try:
+                        audio_clip = AudioFileClip(str(audio_path))
+                        img_clip = img_clip.set_audio(audio_clip)
+                    except Exception as e:
+                        logging.warning(f"Failed to attach audio to scene {idx}: {str(e)}")
                 
                 clips.append(img_clip)
             
