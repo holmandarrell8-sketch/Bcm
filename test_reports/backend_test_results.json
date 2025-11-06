@@ -1,0 +1,30 @@
+{
+  "total_tests": 9,
+  "passed_tests": 7,
+  "failed_tests": 2,
+  "success_rate": 77.77777777777779,
+  "detailed_results": [
+    {
+      "test_name": "Narration Generation",
+      "endpoint": "story/generate-narration",
+      "method": "POST",
+      "expected_status": 200,
+      "actual_status": 500,
+      "success": false,
+      "elapsed_time": 0.4214949607849121,
+      "response_size": 104,
+      "error_response": "{\"detail\":\"Failed to generate narration: 429 (Too Many Requests) from TTS API. Probable cause: Unknown\"}"
+    },
+    {
+      "test_name": "Narration Generation",
+      "endpoint": "story/generate-narration",
+      "method": "POST",
+      "expected_status": 200,
+      "actual_status": 500,
+      "success": false,
+      "elapsed_time": 0.415818452835083,
+      "response_size": 104,
+      "error_response": "{\"detail\":\"Failed to generate narration: 429 (Too Many Requests) from TTS API. Probable cause: Unknown\"}"
+    }
+  ]
+}
