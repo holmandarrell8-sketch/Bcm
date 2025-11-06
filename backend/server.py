@@ -15,7 +15,7 @@ from emergentintegrations.llm.chat import LlmChat, UserMessage
 from emergentintegrations.llm.openai.image_generation import OpenAIImageGeneration
 from gtts import gTTS
 import io
-from moviepy.editor import ImageClip, AudioFileClip, concatenate_videoclips, CompositeVideoClip
+from moviepy import ImageClip, AudioFileClip, concatenate_videoclips, CompositeVideoClip
 import tempfile
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
